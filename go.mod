@@ -1,5 +1,7 @@
 module github.com/jpcummins/jpc.fyi
 
-go 1.25.1
+go 1.26
 
-require github.com/hugo-sid/hugo-blog-awesome v1.20.0 // indirect
+require (
+	github.com/hugo-sid/hugo-blog-awesome/v2 v2.1.1 // indirect
+)
