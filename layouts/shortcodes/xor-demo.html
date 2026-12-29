@@ -1,0 +1,167 @@
+{{- $id := printf "xor-demo-%d" .Ordinal -}}
+<figure class="xor-demo" id="{{ $id }}" data-xor-demo>
+  <div class="xor-demo__card">
+    <div class="xor-demo__grid">
+      <div class="xor-demo__label xor-demo__label--a">Dice rolls</div>
+      <div class="xor-demo__bits" data-row="a" role="group" aria-label="Dice rolls bits">
+        {{- range $i, $b := slice 1 0 1 1 0 0 1 0 -}}
+        <button type="button" class="xor-demo__bit" data-row="a" data-col="{{ $i }}" data-bit="{{ $b }}" aria-pressed="{{ if eq $b 1 }}true{{ else }}false{{ end }}" aria-label="Dice rolls bit {{ add $i 1 }}: {{ $b }}">{{ $b }}</button>
+        {{- end -}}
+      </div>
+      <div class="xor-demo__action xor-demo__action--a">
+        <button type="button" class="xor-demo__shuffle" data-shuffle="a" aria-label="Shuffle dice rolls bits">
+          <svg class="xor-demo__shuffle-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          <span class="xor-demo__shuffle-text">Shuffle</span>
+        </button>
+      </div>
+
+      <div class="xor-demo__op" aria-label="Bitwise XOR">
+        <span class="xor-demo__op-badge" title="Bitwise XOR (exclusive OR)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+          </svg>
+          <span class="xor-demo__op-text">XOR</span>
+        </span>
+      </div>
+
+      <div class="xor-demo__label xor-demo__label--b">Hardware RNG</div>
+      <div class="xor-demo__bits" data-row="b" role="group" aria-label="Hardware RNG bits">
+        {{- range $i, $b := slice 0 1 1 0 1 0 1 1 -}}
+        <button type="button" class="xor-demo__bit" data-row="b" data-col="{{ $i }}" data-bit="{{ $b }}" aria-pressed="{{ if eq $b 1 }}true{{ else }}false{{ end }}" aria-label="Hardware RNG bit {{ add $i 1 }}: {{ $b }}">{{ $b }}</button>
+        {{- end -}}
+      </div>
+      <div class="xor-demo__action xor-demo__action--b">
+        <button type="button" class="xor-demo__shuffle" data-shuffle="b" aria-label="Shuffle hardware RNG bits">
+          <svg class="xor-demo__shuffle-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          <span class="xor-demo__shuffle-text">Shuffle</span>
+        </button>
+      </div>
+
+      <div class="xor-demo__divider" aria-hidden="true"></div>
+
+      <div class="xor-demo__label xor-demo__label--out">Result</div>
+      <div class="xor-demo__bits xor-demo__bits--out" data-row="out" role="group" aria-label="XOR result bits" aria-live="polite">
+        {{- range $i, $b := slice 1 1 0 1 1 0 0 1 -}}
+        <span class="xor-demo__bit xor-demo__bit--out" data-row="out" data-col="{{ $i }}" data-bit="{{ $b }}" aria-label="Result bit {{ add $i 1 }}: {{ $b }}">{{ $b }}</span>
+        {{- end -}}
+      </div>
+    </div>
+  </div>
+  <figcaption>Click any input bit to toggle it, or shuffle either row. Each result bit is <code>1</code> when the two input bits differ and <code>0</code> when they match.</figcaption>
+</figure>
+<script>
+(function () {
+  var root = document.getElementById("{{ $id }}");
+  if (!root || root.dataset.xorInit) return;
+  root.dataset.xorInit = "1";
+
+  var rowLabels = { a: "Dice rolls", b: "Hardware RNG" };
+  var rows = {
+    a: Array.prototype.slice.call(root.querySelectorAll('.xor-demo__bit[data-row="a"]')),
+    b: Array.prototype.slice.call(root.querySelectorAll('.xor-demo__bit[data-row="b"]')),
+    out: Array.prototype.slice.call(root.querySelectorAll('.xor-demo__bit[data-row="out"]'))
+  };
+
+  function getByte(rowKey) {
+    var val = 0;
+    for (var i = 0; i < 8; i++) {
+      val = (val << 1) | (rows[rowKey][i].dataset.bit === "1" ? 1 : 0);
+    }
+    return val;
+  }
+
+  function randomByteExcluding(prev) {
+    var next = prev;
+    var buf = new Uint8Array(1);
+    while (next === prev) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+        next = buf[0];
+      } else {
+        next = Math.floor(Math.random() * 256);
+      }
+    }
+    return next;
+  }
+
+  function setBit(el, rowKey, col, bit) {
+    var b = bit ? "1" : "0";
+    el.dataset.bit = b;
+    el.textContent = b;
+    el.setAttribute("aria-pressed", b === "1" ? "true" : "false");
+    el.setAttribute("aria-label", rowLabels[rowKey] + " bit " + (col + 1) + ": " + b);
+  }
+
+  function updateResult(animate) {
+    for (var i = 0; i < 8; i++) {
+      var a = rows.a[i].dataset.bit === "1" ? 1 : 0;
+      var b = rows.b[i].dataset.bit === "1" ? 1 : 0;
+      var res = String(a ^ b);
+      var outEl = rows.out[i];
+      var changed = outEl.dataset.bit !== res;
+      outEl.dataset.bit = res;
+      outEl.textContent = res;
+      outEl.setAttribute("aria-label", "Result bit " + (i + 1) + ": " + res);
+      if (animate && changed) {
+        outEl.classList.remove("is-changed");
+        void outEl.offsetWidth;
+        outEl.classList.add("is-changed");
+      }
+    }
+  }
+
+  function highlightCol(col) {
+    var all = root.querySelectorAll(".xor-demo__bit");
+    for (var i = 0; i < all.length; i++) {
+      all[i].classList.toggle("is-col-active", col !== null && all[i].dataset.col === String(col));
+    }
+  }
+
+  ["a", "b"].forEach(function (rowKey) {
+    rows[rowKey].forEach(function (btn, col) {
+      btn.addEventListener("click", function () {
+        setBit(btn, rowKey, col, btn.dataset.bit === "1" ? 0 : 1);
+        updateResult(true);
+      });
+      btn.addEventListener("mouseenter", function () { highlightCol(col); });
+      btn.addEventListener("mouseleave", function () { highlightCol(null); });
+      btn.addEventListener("focus", function () { highlightCol(col); });
+      btn.addEventListener("blur", function () { highlightCol(null); });
+    });
+  });
+
+  rows.out.forEach(function (cell, col) {
+    cell.addEventListener("mouseenter", function () { highlightCol(col); });
+    cell.addEventListener("mouseleave", function () { highlightCol(null); });
+  });
+
+  var shuffleBtns = root.querySelectorAll(".xor-demo__shuffle");
+  for (var i = 0; i < shuffleBtns.length; i++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var rowKey = btn.dataset.shuffle;
+        var nextByte = randomByteExcluding(getByte(rowKey));
+        for (var col = 0; col < 8; col++) {
+          var bit = (nextByte >> (7 - col)) & 1;
+          setBit(rows[rowKey][col], rowKey, col, bit);
+        }
+        updateResult(true);
+      });
+    })(shuffleBtns[i]);
+  }
+})();
+</script>

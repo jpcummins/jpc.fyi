@@ -6,7 +6,19 @@
     <description>Recent content in Posts on jpc&#39;s blog</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-US</language>
-    <lastBuildDate>Fri, 24 Oct 2025 20:20:52 -0700</lastBuildDate><atom:link href="http://localhost:1313/posts/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Tue, 29 Dec 2026 12:30:36 -0800</lastBuildDate><atom:link href="http://localhost:1313/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Not your entropy, not your coins</title>
+      <link>http://localhost:1313/posts/not-your-entropy-not-your-coins/</link>
+      <pubDate>Tue, 29 Dec 2026 12:30:36 -0800</pubDate>
+      
+      <guid>http://localhost:1313/posts/not-your-entropy-not-your-coins/</guid>
+      
+      <description>&lt;p&gt;When I first heard about the Coldcard vulnerability this summer, my heart dropped. For a brief moment, I thought I&amp;rsquo;d lost everything.&lt;/p&gt;
+&lt;p&gt;I owned an affected Mk3, and like any sufficiently paranoid Bitcoiner, I&amp;rsquo;d gone to considerable lengths to geographically distribute my keys. This was a fantastic security precaution right up until the moment I needed immediate access to them. Of all the attack vectors I&amp;rsquo;d considered when designing my custody arrangement, this one hadn&amp;rsquo;t made the list.&lt;/p&gt;</description>
+      
+    </item>
+    
     <item>
       <title>Challenge the Bigger Picture</title>
       <link>http://localhost:1313/posts/challenge-the-bigger-picture/</link>
